@@ -1,0 +1,1869 @@
+<!doctype html>
+<html lang="en" data-theme="brand">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Voice Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  :root{
+    --bg:#0b100e; --bg2:#0e1512; --panel:#131c18; --panel2:#18231e; --panel3:#1e2b24;
+    --line:#26362e; --text:#eef6f1; --muted:#9db3a8; --faint:#6f867a;
+    --accent:#2ee6a8; --accent2:#b8f135; --on-accent:#06231a; --danger:#ff7a7a;
+    --shadow:0 18px 44px rgba(0,0,0,.38); --radius:18px;
+  }
+  html[data-theme="black"]{--bg:#050505;--bg2:#0a0a0a;--panel:#101010;--panel2:#161616;--panel3:#1e1e1e;--line:#2a2a2a;--text:#f5f5f5;--muted:#a8a8a8;--faint:#737373;--accent:#ffffff;--accent2:#c9c9c9;--on-accent:#000}
+  html[data-theme="pink"]{--bg:#170a12;--bg2:#1e0d18;--panel:#25111e;--panel2:#2f1627;--panel3:#3a1b31;--line:#4a2540;--text:#fff0f7;--muted:#d3a7bf;--faint:#a87b94;--accent:#ff5fa2;--accent2:#ffb3d1;--on-accent:#2b0718}
+  html[data-theme="violet"]{--bg:#100b1e;--bg2:#150e28;--panel:#1b1333;--panel2:#221942;--panel3:#2b2052;--line:#3a2c68;--text:#f2efff;--muted:#b3a6dd;--faint:#8578b5;--accent:#9b6bff;--accent2:#d0b3ff;--on-accent:#1a0b38}
+  html[data-theme="mint"]{--bg:#071614;--bg2:#0a1f1c;--panel:#0e2925;--panel2:#12332e;--panel3:#174038;--line:#1f4d44;--text:#eafff8;--muted:#9fd8c9;--faint:#6fae9e;--accent:#3ff0c5;--accent2:#a7ffe4;--on-accent:#043128}
+  html[data-theme="midnight"]{--bg:#060b18;--bg2:#081126;--panel:#0c1730;--panel2:#101f3d;--panel3:#15294e;--line:#20365f;--text:#edf3ff;--muted:#9db1d6;--faint:#6d82ab;--accent:#4d8dff;--accent2:#8fd0ff;--on-accent:#04142e}
+  html{scrollbar-color:var(--line) var(--bg)}
+  body{
+    margin:0; background:
+      radial-gradient(900px 480px at 85% -10%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 60%),
+      radial-gradient(700px 420px at -10% 30%, color-mix(in srgb, var(--accent2) 10%, transparent), transparent 60%),
+      linear-gradient(180deg,var(--bg2),var(--bg));
+    color:var(--text); font-family:"Sora","Hind Siliguri",system-ui,sans-serif;
+    min-height:100dvh; padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  button,[role="button"],select,summary{min-height:36px}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .app{display:grid;grid-template-columns:232px minmax(0,1fr) 348px;gap:16px;max-width:1560px;margin:0 auto;padding:16px}
+  /* ---------- sidebar ---------- */
+  .side{position:sticky;top:16px;align-self:start;display:flex;flex-direction:column;gap:16px}
+  .brand{display:flex;align-items:center;gap:11px;padding:6px 4px}
+  .brand-mark{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;color:var(--on-accent);flex:none;box-shadow:0 8px 22px color-mix(in srgb,var(--accent) 35%,transparent)}
+  .brand b{font-size:17px;letter-spacing:.2px;display:block;line-height:1.1}
+  .brand span{font-size:11px;color:var(--muted);letter-spacing:.14em;text-transform:uppercase}
+  .card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .side .card{padding:12px}
+  .side h3,.card-head h3{margin:2px 4px 10px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+  .nav-btn{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;border:1px solid transparent;border-radius:12px;padding:10px 11px;color:var(--text);font-weight:600;font-size:14px;text-decoration:none}
+  .nav-btn:hover{background:var(--panel3);border-color:var(--line)}
+  .nav-btn svg{color:var(--accent);flex:none}
+  .nav-btn .go{margin-left:auto;color:var(--faint)}
+  .theme-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .theme-btn{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 10px;font-size:13px;font-weight:600;color:var(--text)}
+  .theme-btn .dot{width:16px;height:16px;border-radius:50%;flex:none;border:2px solid rgba(255,255,255,.25)}
+  .theme-btn[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--panel))}
+  .api-status{display:flex;align-items:center;gap:9px;padding:10px 11px;font-size:13px;color:var(--muted)}
+  .api-status .led{width:9px;height:9px;border-radius:50%;background:var(--faint);flex:none}
+  .api-status.on .led{background:var(--accent);box-shadow:0 0 10px var(--accent)}
+  /* ---------- main ---------- */
+  .main{display:flex;flex-direction:column;gap:16px;min-width:0}
+  .toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .seg{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px;gap:4px}
+  .seg button{border:0;background:transparent;color:var(--muted);font-weight:700;font-size:13.5px;padding:8px 18px;border-radius:999px;min-height:36px}
+  .seg button[aria-pressed="true"]{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--on-accent)}
+  .spacer{flex:1}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:12px;padding:9px 15px;font-weight:700;font-size:13.5px;text-decoration:none}
+  .btn:hover{border-color:var(--accent)}
+  .btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--on-accent);border-color:transparent}
+  .btn.primary:disabled{opacity:.55;cursor:wait}
+  .btn.danger:hover{border-color:var(--danger);color:var(--danger)}
+  .btn.small{padding:7px 11px;font-size:12.5px;border-radius:10px}
+  .editor-card{padding:16px}
+  .card-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .card-head h3{margin:0}
+  .card-head .meta{margin-left:auto;font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums}
+  textarea.script{
+    width:100%;min-height:210px;resize:vertical;margin-top:12px;background:var(--bg);
+    border:1px solid var(--line);border-radius:14px;padding:16px;font-size:17px;line-height:1.65;
+    font-family:"Hind Siliguri","Sora",sans-serif;
+  }
+  textarea.script::placeholder{color:var(--faint)}
+  .emotion-label{margin:16px 0 8px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600;min-height:36px}
+  .chip:hover{color:var(--text);border-color:var(--accent)}
+  .chip[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) 18%,var(--panel));border-color:var(--accent);color:var(--text)}
+  .editor-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;align-items:center}
+  .editor-tools select{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;font-weight:600}
+  /* dialogue */
+  .dialogue{display:none;margin-top:12px;flex-direction:column;gap:10px}
+  body[data-mode="dialogue"] .dialogue{display:flex}
+  body[data-mode="dialogue"] textarea.script{display:none}
+  .line-row{display:grid;grid-template-columns:34px 150px 128px minmax(0,1fr) 38px;gap:8px;align-items:start;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px}
+  .line-num{width:30px;height:30px;border-radius:50%;background:color-mix(in srgb,var(--accent) 18%,var(--panel));color:var(--accent);display:grid;place-items:center;font-weight:800;font-size:13px;margin-top:4px}
+  .line-row select,.line-row input[type="text"],.line-row textarea{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-size:13.5px;width:100%}
+  .line-row textarea{min-height:44px;resize:vertical;line-height:1.5;font-family:"Hind Siliguri","Sora",sans-serif}
+  .line-model{grid-column:2 / -1}
+  .line-model input{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12.5px;width:100%}
+  .icon-btn{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center;color:var(--muted);flex:none}
+  .icon-btn:hover{color:var(--danger);border-color:var(--danger)}
+  /* controls */
+  .controls-card{padding:16px}
+  .sliders{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px}
+  .slider label{display:flex;justify-content:space-between;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+  .slider label output{color:var(--accent);font-variant-numeric:tabular-nums}
+  input[type="range"]{width:100%;accent-color:var(--accent);height:36px;margin:0}
+  .generate-row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;align-items:center}
+  .generate-row .primary{flex:1;min-height:52px;font-size:16px;border-radius:14px;min-width:200px}
+  .generate-row .btn{min-height:52px;border-radius:14px;padding:10px 20px}
+  .wave{display:flex;align-items:center;gap:3px;height:34px;margin-top:14px;overflow:hidden}
+  .wave i{flex:1;background:color-mix(in srgb,var(--accent) 55%,var(--panel3));border-radius:3px;min-height:4px;transition:height .18s}
+  .wave.playing i{animation:wave 0.9s ease-in-out infinite alternate}
+  @keyframes wave{from{transform:scaleY(.35)}to{transform:scaleY(1)}}
+  @media (prefers-reduced-motion:reduce){.wave.playing i{animation:none}}
+  .status{min-height:22px;margin-top:10px;font-size:13.5px;color:var(--muted)}
+  .status.err{color:var(--danger)}
+  .status.ok{color:var(--accent)}
+  .player{display:none;margin-top:8px;gap:10px;align-items:center;flex-wrap:wrap}
+  .player.show{display:flex}
+  .player audio{flex:1;min-width:220px;height:42px}
+  .history{padding:16px;display:none}
+  .history.show{display:block}
+  .history-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+  .history-item:first-of-type{border-top:0}
+  .history-item .h-meta{min-width:0;flex:1}
+  .history-item b{font-size:13.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .history-item span{font-size:12px;color:var(--faint)}
+  /* ---------- right ---------- */
+  .right{display:flex;flex-direction:column;gap:16px;min-width:0}
+  .speakers-card,.fish-card{padding:16px}
+  .search{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 13px;font-size:14px;margin-top:12px}
+  .filters{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+  .filters .chip{padding:6px 12px;font-size:12px;min-height:32px}
+  .speaker-list{display:flex;flex-direction:column;gap:8px;margin-top:12px;max-height:520px;overflow:auto;padding-right:2px}
+  .speaker{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;color:var(--text)}
+  .speaker:hover{border-color:var(--accent)}
+  .speaker[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 13%,var(--panel))}
+  .avatar{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;font-size:15px;color:#0b100e}
+  .speaker .s-meta{flex:1;min-width:0}
+  .speaker b{font-size:14.5px;display:block}
+  .speaker span{font-size:12px;color:var(--muted)}
+  .preview{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--panel3);color:var(--accent);display:grid;place-items:center;flex:none}
+  .preview:hover{border-color:var(--accent)}
+  .selected-tag{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--on-accent);background:var(--accent);border-radius:999px;padding:3px 8px;display:none}
+  .speaker[aria-pressed="true"] .selected-tag{display:inline-block}
+  .field{margin-top:13px}
+  .field label{display:block;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin-bottom:7px}
+  .field input,.field select{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 13px;font-size:14px}
+  .field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .fish-actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+  .fish-actions .btn{flex:1}
+  /* modal */
+  .modal-back{position:fixed;inset:0;background:rgba(0,0,0,.62);backdrop-filter:blur(4px);display:none;place-items:center;padding:16px;z-index:80}
+  .modal-back.open{display:grid}
+  .modal{width:min(520px,100%);max-height:88dvh;overflow:auto;background:var(--panel2);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:20px}
+  .modal h2{margin:0 0 4px;font-size:19px}
+  .modal .sub{color:var(--muted);font-size:13.5px;margin:0 0 8px}
+  .modal .close-row{display:flex;justify-content:flex-end;margin-top:16px;gap:8px;flex-wrap:wrap}
+  .key-item{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--panel);border-radius:13px;padding:11px 12px;margin-top:9px}
+  .key-item .k-meta{flex:1;min-width:0}
+  .key-item b{font-size:13.5px;display:block}
+  .key-item code{font-size:12px;color:var(--muted)}
+  .empty{color:var(--faint);font-size:13.5px;padding:14px 2px 4px}
+  .toast{position:fixed;left:50%;transform:translate(-50%,20px);bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:var(--panel3);border:1px solid var(--accent);color:var(--text);border-radius:999px;padding:11px 18px;font-size:13.5px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:90;max-width:92vw;text-align:center}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .mobile-nav{display:none}
+  @media (max-width:1180px){
+    .app{grid-template-columns:210px minmax(0,1fr)}
+    .right{grid-column:2}
+    .speaker-list{max-height:420px}
+  }
+  @media (max-width:760px){
+    .app{grid-template-columns:minmax(0,1fr);padding:12px;gap:12px}
+    .side{position:static;flex-direction:row;flex-wrap:wrap;align-items:center}
+    .side .card{display:none}
+    .brand{padding:2px}
+    .mobile-nav{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}
+    .mobile-nav .btn{padding:8px 12px}
+    .right{grid-column:auto}
+    .sliders{grid-template-columns:1fr;gap:6px}
+    .line-row{grid-template-columns:30px 1fr 38px}
+    .line-row .line-voice{grid-column:2}
+    .line-row .line-emotion{grid-column:2}
+    .line-row .line-text{grid-column:2}
+    .line-model{grid-column:2}
+    .line-row .icon-btn{grid-row:1;grid-column:3}
+    textarea.script{min-height:170px;font-size:16px}
+    .theme-mobile{display:block !important;width:100%}
+    .theme-mobile .card{display:block}
+  }
+  .theme-mobile{display:none}
+  .group-head{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin:14px 2px 2px}
+  .group-head:first-child{margin-top:2px}
+  .emotion-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .emotion-row .emotion-label{margin:0}
+  .emotion-row select{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;font-weight:700}
+  .chips{margin-top:10px}
+  .dlg-speakers{display:none;flex-direction:column;gap:8px;margin-top:12px}
+  body[data-mode="dialogue"] .dlg-speakers{display:flex}
+  .dlg-speaker{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,1fr) 38px;gap:8px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:13px;padding:9px 10px}
+  .dlg-tag{font-weight:800;color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--panel));border-radius:9px;text-align:center;padding:8px 0;font-size:13px}
+  .dlg-speaker select,.dlg-speaker input{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-size:13.5px;width:100%;min-width:0}
+  textarea.dialogue-script{display:none}
+  body[data-mode="dialogue"] textarea.dialogue-script{display:block}
+  body[data-mode="dialogue"] textarea.script.single-only{display:none}
+  .btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .btn-row .btn{flex:1}
+  .drop{border:2px dashed var(--line);border-radius:16px;padding:26px 16px;text-align:center;color:var(--muted);cursor:pointer;background:var(--panel)}
+  .drop:hover,.drop.over{border-color:var(--accent);color:var(--text)}
+  .drop b{color:var(--text);display:block;font-size:15px;margin-bottom:4px}
+  .video-result{display:none;margin-top:14px;gap:10px;flex-direction:column}
+  .video-result.show{display:flex}
+  .video-result audio{width:100%}
+  @media (max-width:760px){.dlg-speaker{grid-template-columns:40px minmax(0,1fr) 38px}.dlg-speaker input{grid-column:2}}
+  .fish-voice{display:none;align-items:center;gap:11px;width:100%;text-align:left;background:color-mix(in srgb,var(--accent) 13%,var(--panel));border:1px solid var(--accent);border-radius:14px;padding:12px;color:var(--text);margin-top:12px}
+  .fish-voice.show{display:flex}
+  .fish-voice .avatar{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--on-accent)}
+  .fish-voice .s-meta{flex:1;min-width:0}
+  .fish-voice b{font-size:14.5px;display:block}
+  .fish-voice span{font-size:12px;color:var(--muted)}
+  .fish-voice .selected-tag{display:inline-block}
+  .fish-note{display:none;margin-top:10px;font-size:12.5px;line-height:1.5;color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--panel));border:1px solid var(--line);border-radius:12px;padding:9px 11px}
+  .fish-note.show{display:block}
+  .speaker-list.dimmed{opacity:.5}
+  .search:disabled,.filters .chip:disabled{opacity:.5;cursor:not-allowed}
+  .btn:disabled{opacity:.55;cursor:not-allowed}
+  .dlg-speaker select:disabled,.dlg-speaker input:disabled{opacity:.5}
+</style>
+</head>
+<body data-mode="single">
+<div class="app">
+
+  <!-- Sidebar -->
+  <aside class="side">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg>
+      </div>
+      <div><b>Voice Studio</b><span>Text to Voice</span></div>
+    </div>
+    <nav class="mobile-nav" aria-label="Links">
+      <button class="btn small" data-nav="facebook" type="button">Facebook</button>
+      <button class="btn small" data-nav="website" type="button">Website</button>
+      <button class="btn small" data-nav="support" type="button">Support me</button>
+      <button class="btn small" data-video type="button">Video to Audio</button>
+    </nav>
+    <div class="card">
+      <h3>Menu</h3>
+      <button class="nav-btn" data-nav="facebook" type="button">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2.1-.1-2.1 0-3.6 1.3-3.6 3.7V11H8.3v3h2.4v7h2.8Z"/></svg>
+        Facebook <span class="go">›</span>
+      </button>
+      <button class="nav-btn" data-nav="website" type="button">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"/></svg>
+        Website <span class="go">›</span>
+      </button>
+      <button class="nav-btn" data-nav="support" type="button">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.7C6.4 17 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.4.9 4.4 2.4C13 5.9 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7.1-9 10.8Z"/></svg>
+        Support me <span class="go">›</span>
+      </button>
+      <button class="nav-btn" data-video type="button">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="13" height="14" rx="3"/><path d="m16 10 5-3v10l-5-3"/></svg>
+        Video to Audio <span class="go">›</span>
+      </button>
+    </div>
+    <div class="card">
+      <h3>Theme</h3>
+      <div class="theme-grid" id="themeGrid"></div>
+    </div>
+    <div class="card">
+      <div class="api-status" id="apiStatus"><span class="led"></span><span id="apiStatusText">Browser voice ready</span></div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <div class="toolbar">
+      <div class="seg" role="group" aria-label="Mode">
+        <button type="button" id="modeSingle" aria-pressed="true">Single Voice</button>
+        <button type="button" id="modeDialogue" aria-pressed="false">Dialogue</button>
+      </div>
+    </div>
+
+    <section class="card editor-card" aria-label="Script editor">
+      <div class="card-head">
+        <h3 id="editorTitle">Script Editor</h3>
+      </div>
+      <textarea class="script single-only" id="script" placeholder="Write your script here..." aria-label="Script"></textarea>
+
+      <textarea class="script dialogue-script" id="dialogueScript" placeholder="S1: Hello, how are you?&#10;S2: I am fine, thank you." aria-label="Dialogue script"></textarea>
+      <div class="dlg-speakers" id="dlgSpeakers" aria-label="Dialogue speakers"></div>
+      <div class="editor-tools" id="dialogueTools" style="display:none">
+        <button class="btn small" id="addSpeakerBtn" type="button">+ Add Speaker</button>
+      </div>
+
+      <div class="emotion-row">
+        <p class="emotion-label">Emotion</p>
+        <select id="emotionSelect" aria-label="Emotion"></select>
+      </div>
+      <div class="chips" id="emotionChips"></div>
+
+      <div class="editor-tools">
+        <button class="btn small" id="insertPauseBtn" type="button">Insert Pause</button>
+        <div class="spacer"></div>
+        <button class="btn small danger" id="clearBtn" type="button">Clear</button>
+      </div>
+    </section>
+
+    <section class="card controls-card" aria-label="Voice controls">
+      <div class="sliders">
+        <div class="slider">
+          <label for="speed">Speed <output id="speedOut">1.00x</output></label>
+          <input type="range" id="speed" min="0.5" max="2" step="0.05" value="1">
+        </div>
+        <div class="slider">
+          <label for="pitch">Pitch <output id="pitchOut">1.00</output></label>
+          <input type="range" id="pitch" min="0.5" max="1.6" step="0.05" value="1">
+        </div>
+        <div class="slider">
+          <label for="volume">Volume <output id="volumeOut">100%</output></label>
+          <input type="range" id="volume" min="0" max="1" step="0.05" value="1">
+        </div>
+      </div>
+      <div class="wave" id="wave" aria-hidden="true"></div>
+      <div class="generate-row">
+        <button class="btn primary" id="generateBtn" type="button">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg>
+          <span id="generateLabel">Generate Voice</span>
+        </button>
+        <button class="btn" id="stopBtn" type="button">Stop</button>
+      </div>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+      <div class="player" id="player">
+        <audio id="audio" controls preload="metadata"></audio>
+        <a class="btn primary" id="downloadAudio" href="#" download="voice-studio.mp3">Download MP3</a>
+      </div>
+    </section>
+
+    <section class="card history" id="historyCard" aria-label="Generated audio">
+      <div class="card-head"><h3>Generated</h3><span class="meta" id="historyMeta"></span></div>
+      <div id="historyList"></div>
+    </section>
+
+    <div class="theme-mobile">
+      <div class="card" style="padding:12px">
+        <h3 style="margin:2px 4px 10px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)">Theme</h3>
+        <div class="theme-grid" id="themeGridMobile"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Right -->
+  <div class="right">
+    <section class="card speakers-card" aria-label="Speakers">
+      <div class="card-head"><h3>Speaker</h3><span class="meta" id="speakerMeta"></span></div>
+      <div class="fish-voice" id="fishVoiceCard" role="status" aria-label="My Fish Voice selected">
+        <span class="avatar" aria-hidden="true">F</span>
+        <span class="s-meta"><b>My Fish Voice</b><span id="fishVoiceSub">Voice Model ID</span></span>
+        <span class="selected-tag">Selected</span>
+        <button type="button" class="preview" id="fishVoicePreview" aria-label="Preview My Fish Voice (preview line only, not your script)" title="Preview line only — press Generate Voice to hear your script">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg>
+        </button>
+      </div>
+      <p class="fish-note" id="fishVoiceNote">Your Voice Model ID voice is selected. No speaker selection needed — Generate will speak in this voice.</p>
+      <input class="search" id="speakerSearch" type="search" placeholder="Search speaker..." aria-label="Search speaker">
+      <div class="filters" id="speakerFilters"></div>
+      <div class="speaker-list" id="speakerList"></div>
+    </section>
+
+    <section class="card fish-card" aria-label="Fish Audio">
+      <div class="card-head"><h3>Fish Audio</h3><span class="meta" id="fishMeta">Optional</span></div>
+      <div class="field">
+        <label for="apiKey">Fish Audio API Key</label>
+        <input id="apiKey" type="password" placeholder="Paste your Fish Audio API key" autocomplete="off" spellcheck="false">
+        <div class="btn-row">
+          <button class="btn small primary" id="saveKeyBtn" type="button">Save</button>
+          <button class="btn small" id="testKeyBtn" type="button">Test Key</button>
+          <button class="btn small danger" id="clearKeyBtn" type="button">Clear</button>
+        </div>
+        <a class="btn primary" href="https://fish.audio/app/api-keys" target="_blank" rel="noopener" style="width:100%;margin-top:8px">Get API Key</a>
+      </div>
+      <div class="field">
+        <label for="voiceModelId">Voice Model ID</label>
+        <input id="voiceModelId" type="text" maxlength="32" placeholder="32-character cloned voice model ID" autocomplete="off" spellcheck="false">
+        <div class="btn-row">
+          <button class="btn small primary" id="saveModelBtn" type="button">Save ID</button>
+          <button class="btn small danger" id="clearModelBtn" type="button">Clear</button>
+          <button class="btn small" id="testVoiceBtn" type="button">Test Voice</button>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="fishModel">Model</label>
+          <select id="fishModel">
+            <option value="s3-pro-free" selected>s3-pro-free</option>
+            <option value="s2-pro">s2-pro</option>
+            <option value="s3-pro">s3-pro</option>
+            <option value="s1">s1</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="fishFormat">Format</label>
+          <select id="fishFormat">
+            <option value="mp3" selected>MP3</option>
+            <option value="wav">WAV</option>
+          </select>
+        </div>
+      </div>
+      <div class="fish-actions">
+        <a class="btn" href="https://fish.audio/app/api-keys" target="_blank" rel="noopener">Manage API Keys</a>
+        <button class="btn" id="manageKeysBtn" type="button">Saved Keys</button>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- Manage API keys -->
+<div class="modal-back" id="keysModal" role="dialog" aria-modal="true" aria-labelledby="keysTitle">
+  <div class="modal">
+    <h2 id="keysTitle">Manage API Keys</h2>
+    <p class="sub">Fish Audio API keys</p>
+    <div id="keyList"></div>
+    <div class="field">
+      <label for="keyName">Key name</label>
+      <input id="keyName" type="text" placeholder="My key">
+    </div>
+    <div class="field">
+      <label for="keyValue">API key</label>
+      <input id="keyValue" type="password" placeholder="Paste API key" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="close-row">
+      <button class="btn" data-close="keysModal" type="button">Close</button>
+      <button class="btn primary" id="addKeyBtn" type="button">Add Key</button>
+    </div>
+  </div>
+</div>
+
+<!-- Link settings / support -->
+<div class="modal-back" id="linkModal" role="dialog" aria-modal="true" aria-labelledby="linkTitle">
+  <div class="modal">
+    <h2 id="linkTitle">Link settings</h2>
+    <p class="sub" id="linkSub"></p>
+    <div class="field">
+      <label for="linkFacebook">Facebook</label>
+      <input id="linkFacebook" type="url" placeholder="https://facebook.com/your-page">
+    </div>
+    <div class="field">
+      <label for="linkWebsite">Website</label>
+      <input id="linkWebsite" type="url" placeholder="https://your-website.com">
+    </div>
+    <div class="field">
+      <label for="linkSupport">Support me</label>
+      <input id="linkSupport" type="url" placeholder="https://your-support-link.com">
+    </div>
+    <div class="close-row">
+      <button class="btn" data-close="linkModal" type="button">Close</button>
+      <button class="btn primary" id="saveLinksBtn" type="button">Save Links</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-back" id="supportModal" role="dialog" aria-modal="true" aria-labelledby="supportTitle">
+  <div class="modal">
+    <h2 id="supportTitle">Support me</h2>
+    <p class="sub">Telegram group</p>
+    <div class="key-item">
+      <div class="k-meta"><b>Ishtiaq's TechHub</b><code>@IshtiaqsTechHub</code></div>
+      <button class="btn small" id="copyTelegramBtn" type="button">Copy</button>
+    </div>
+    <div class="close-row">
+      <button class="btn" id="supportLinkSettingsBtn" type="button">Link settings</button>
+      <button class="btn primary" data-close="supportModal" type="button">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-back" id="videoModal" role="dialog" aria-modal="true" aria-labelledby="videoTitle">
+  <div class="modal">
+    <h2 id="videoTitle">Video to Audio</h2>
+    <p class="sub">Extract audio from an MP4 / WebM / MOV video</p>
+    <div class="drop" id="videoDrop" role="button" tabindex="0" aria-label="Choose video file">
+      <b>Select a video file</b>
+      <span id="videoFileName">Click, or drop the file here</span>
+    </div>
+    <input type="file" id="videoFile" accept="video/*,audio/*" hidden>
+    <div class="video-result" id="videoResult">
+      <audio id="videoAudio" controls preload="metadata"></audio>
+      <a class="btn primary" id="downloadVideoAudio" href="#" download="audio.wav">Download Audio</a>
+    </div>
+    <p class="status" id="videoStatus" role="status" aria-live="polite"></p>
+    <div class="close-row">
+      <button class="btn" data-close="videoModal" type="button">Close</button>
+      <button class="btn primary" id="convertVideoBtn" type="button" disabled>Convert to Audio</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+
+  /* ---------------- data ---------------- */
+  var EMOTIONS = [
+    {id:"normal",    label:"Normal",    rate:1,    pitch:1,    vol:1},
+    {id:"excited",   label:"Excited",   rate:1.14, pitch:1.18, vol:1},
+    {id:"happy",     label:"Happy",     rate:1.06, pitch:1.12, vol:1},
+    {id:"sad",       label:"Sad",       rate:0.84, pitch:0.86, vol:0.85},
+    {id:"angry",     label:"Angry",     rate:1.1,  pitch:0.92, vol:1},
+    {id:"fearful",   label:"Fearful",   rate:1.12, pitch:1.24, vol:0.9},
+    {id:"surprised", label:"Surprised", rate:1.1,  pitch:1.3,  vol:1},
+    {id:"sarcastic", label:"Sarcastic", rate:0.92, pitch:0.94, vol:0.95},
+    {id:"serious",   label:"Serious",   rate:0.9,  pitch:0.88, vol:1},
+    {id:"curious",   label:"Curious",   rate:1.02, pitch:1.14, vol:0.95},
+    {id:"shouting",  label:"Shouting",  rate:1.08, pitch:1.22, vol:1},
+    {id:"disgusted", label:"Disgusted", rate:0.9,  pitch:0.82, vol:0.95}
+  ];
+  var SPEAKERS = [
+    {name:"Nusrat",  type:"Female · Warm",     group:"bengali",  gLabel:"Bengali (Bangladesh)", lang:"bn-BD", pitch:1.10, rate:0.98, color:"#8fd0ff"},
+    {name:"Farhana", type:"Female · Bright",   group:"bengali",  gLabel:"Bengali (Bangladesh)", lang:"bn-BD", pitch:1.18, rate:1.02, color:"#c3f584"},
+    {name:"Arif",    type:"Male · Natural",    group:"bengali",  gLabel:"Bengali (Bangladesh)", lang:"bn-BD", pitch:0.90, rate:0.98, color:"#6ee7b7"},
+    {name:"Shakil",  type:"Male · Energetic",  group:"bengali",  gLabel:"Bengali (Bangladesh)", lang:"bn-BD", pitch:0.84, rate:1.04, color:"#5eead4"},
+    {name:"Priya",   type:"Female · Soft",     group:"bengali",  gLabel:"Bengali (India)",      lang:"bn-IN", pitch:1.14, rate:0.97, color:"#f9a8d4"},
+    {name:"Ananya",  type:"Female · Story",    group:"bengali",  gLabel:"Bengali (India)",      lang:"bn-IN", pitch:1.06, rate:0.94, color:"#fda4af"},
+    {name:"Rahul",   type:"Male · Calm",       group:"bengali",  gLabel:"Bengali (India)",      lang:"bn-IN", pitch:0.88, rate:0.95, color:"#93c5fd"},
+    {name:"Aria",    type:"Female · Warm",     group:"english",  gLabel:"English (US)",         lang:"en-US", pitch:1.08, rate:1.00, color:"#ffd166"},
+    {name:"Sophia",  type:"Female · Narrator", group:"narrator", gLabel:"English (US)",         lang:"en-US", pitch:0.98, rate:0.94, color:"#a5b4fc"},
+    {name:"Emma",    type:"Female · News",     group:"narrator", gLabel:"English (US)",         lang:"en-US", pitch:1.02, rate:1.04, color:"#7dd3fc"},
+    {name:"Daniel",  type:"Male · Narrator",   group:"narrator", gLabel:"English (US)",         lang:"en-US", pitch:0.86, rate:0.95, color:"#86efac"},
+    {name:"Liam",    type:"Male · Friendly",   group:"english",  gLabel:"English (US)",         lang:"en-US", pitch:0.94, rate:1.00, color:"#fbbf24"},
+    {name:"Olivia",  type:"Female · Calm",     group:"english",  gLabel:"English (UK)",         lang:"en-GB", pitch:1.06, rate:0.93, color:"#fde68a"},
+    {name:"Amelia",  type:"Female · Bright",   group:"english",  gLabel:"English (UK)",         lang:"en-GB", pitch:1.16, rate:1.01, color:"#ffb3d1"},
+    {name:"Oliver",  type:"Male · Deep",       group:"english",  gLabel:"English (UK)",         lang:"en-GB", pitch:0.78, rate:0.94, color:"#c4b5fd"},
+    {name:"Noah",    type:"Male · Calm",       group:"english",  gLabel:"English (UK)",         lang:"en-GB", pitch:0.88, rate:0.92, color:"#a7f3d0"},
+    {name:"Kavita",  type:"Female · Warm",     group:"hindi",    gLabel:"Hindi",                lang:"hi-IN", pitch:1.10, rate:0.98, color:"#fdba74"},
+    {name:"Anjali",  type:"Female · Soft",     group:"hindi",    gLabel:"Hindi",                lang:"hi-IN", pitch:1.18, rate:0.96, color:"#fca5a5"},
+    {name:"Rohit",   type:"Male · Natural",    group:"hindi",    gLabel:"Hindi",                lang:"hi-IN", pitch:0.90, rate:1.00, color:"#fcd34d"},
+    {name:"Vikram",  type:"Male · Deep",       group:"hindi",    gLabel:"Hindi",                lang:"hi-IN", pitch:0.80, rate:0.94, color:"#6ee7b7"}
+  ];
+  var THEMES = [
+    {id:"brand", label:"Brand", dot:"linear-gradient(135deg,#2ee6a8,#b8f135)"},
+    {id:"black", label:"Black", dot:"linear-gradient(135deg,#000,#666)"},
+    {id:"pink", label:"Pink", dot:"linear-gradient(135deg,#ff5fa2,#ffb3d1)"},
+    {id:"violet", label:"Violet", dot:"linear-gradient(135deg,#9b6bff,#d0b3ff)"},
+    {id:"mint", label:"Mint", dot:"linear-gradient(135deg,#3ff0c5,#a7ffe4)"},
+    {id:"midnight", label:"Midnight", dot:"linear-gradient(135deg,#123,#4d8dff)"}
+  ];
+
+  var state = {
+    mode:"single", emotion:"normal", speaker:SPEAKERS[7], filter:"all",
+    keys:[], activeKey:-1, history:[], generating:false, abort:null, speakToken:0,
+    previewAbort:null, previewBusy:false,
+    links:{
+      facebook:"https://www.facebook.com/profile.php?id=61598043864734",
+      website:"https://ai-portfolio-generator-1.ai.studio/",
+      support:"https://www.supportkori.com/ishtiaq527"
+    },
+    dlgSpeakers:[{voice:"Aria",modelId:""},{voice:"Liam",modelId:""}],
+    savedModelId:"", fishVoiceWas:false, voiceModeReady:false
+  };
+
+  /* ---------------- helpers ---------------- */
+  var toastTimer=null;
+  function toast(msg){
+    var t=$("toast"); t.textContent=msg; t.classList.add("show");
+    clearTimeout(toastTimer); toastTimer=setTimeout(function(){t.classList.remove("show");},2600);
+  }
+  function setStatus(msg,kind){
+    var s=$("status"); s.textContent=msg||""; s.className="status"+(kind?" "+kind:"");
+  }
+  /* Short quote of the user's own script, shown in the status and
+     history so it is always clear Generate used their text — never
+     the preview line. */
+  function scriptExcerpt(text){
+    var t=String(text||"").replace(/\s+/g," ").trim();
+    return t.length>90 ? t.slice(0,90)+"…" : t;
+  }
+  function emotionById(id){ for(var i=0;i<EMOTIONS.length;i++) if(EMOTIONS[i].id===id) return EMOTIONS[i]; return EMOTIONS[0]; }
+  function speakerByName(name){ for(var i=0;i<SPEAKERS.length;i++) if(SPEAKERS[i].name===name) return SPEAKERS[i]; return SPEAKERS[0]; }
+  function clamp(v,a,b){ return Math.min(b,Math.max(a,v)); }
+  var LS_KEY="voice-studio-settings-v1";
+  function lsLoad(){ try{ return JSON.parse(localStorage.getItem(LS_KEY)||"{}"); }catch(e){ return {}; } }
+  function lsSave(patch){
+    try{ var cur=lsLoad(); for(var k in patch) cur[k]=patch[k];
+      localStorage.setItem(LS_KEY,JSON.stringify(cur)); }catch(e){}
+  }
+  var saved=lsLoad();
+
+  /* Voice mode rule, both ways:
+     - API key AND Voice Model ID given  -> My Fish Voice is selected,
+       no speaker selection needed, Generate speaks in that voice.
+     - Either one missing (or ID incomplete) -> speaker selection
+       comes back: list, search, filters and dialogue speaker
+       selects are all usable again. */
+  function validModelId(v){ return /^[a-fA-F0-9]{32}$/.test(v||""); }
+  function typedModelId(){ return $("voiceModelId").value.trim(); }
+  function fishVoiceActive(){
+    return !!activeApiKey() && validModelId(state.savedModelId) &&
+           typedModelId()===state.savedModelId;
+  }
+  function maskModelId(id){ return id ? "Voice Model ID ····"+id.slice(-4) : "Voice Model ID"; }
+  function renderFishVoice(){
+    var active=fishVoiceActive();
+    var hasKey=!!activeApiKey();
+    var typed=typedModelId();
+    var hasId=validModelId(typed);
+    $("fishVoiceCard").classList.toggle("show",active);
+    if(active) $("fishVoiceSub").textContent=maskModelId(state.savedModelId);
+    var note=$("fishVoiceNote");
+    note.classList.add("show");
+    if(active)
+      note.textContent="Your Voice Model ID voice is selected. No speaker selection needed — Generate will speak in this voice. Clear the API key or Voice Model ID to choose a speaker instead.";
+    else if(typed && !hasId)
+      note.textContent=hasKey
+        ? "Voice Model ID must be 32 characters. Fix it to use My Fish Voice — or choose a speaker below."
+        : "Voice Model ID must be 32 characters. Fix it and add your Fish Audio API key to use My Fish Voice — or choose a speaker below.";
+    else if(hasId && !hasKey)
+      note.textContent="Voice Model ID saved. Add your Fish Audio API key to use My Fish Voice — or choose a speaker below.";
+    else if(hasKey)
+      note.textContent="Fish Audio API key is set. Choose a speaker below — or add a Voice Model ID to speak in your own Fish voice.";
+    else
+      note.textContent="Choose a speaker below — or add your Fish Audio API key and Voice Model ID to speak in your own Fish voice.";
+    $("speakerList").classList.toggle("dimmed",active);
+    $("speakerSearch").disabled=active;
+    $("speakerFilters").querySelectorAll(".chip").forEach(function(c){ c.disabled=active; });
+    $("addSpeakerBtn").disabled=active;
+  }
+  function refreshVoiceMode(){
+    renderFishVoice(); renderSpeakers(); renderDlgSpeakers(); refreshApiStatus();
+    var now=fishVoiceActive();
+    if(state.voiceModeReady && now!==state.fishVoiceWas)
+      toast(now ? "My Fish Voice selected" : "Choose a speaker below");
+    state.fishVoiceWas=now;
+  }
+  function activateFishVoice(id){
+    state.savedModelId=id;
+    $("voiceModelId").value=id;
+    lsSave({voiceModelId:id});
+    refreshVoiceMode();
+  }
+  function deactivateFishVoice(){
+    state.savedModelId="";
+    lsSave({voiceModelId:""});
+    refreshVoiceMode();
+  }
+  /* Before Generate/Test: a valid typed ID counts as given even if
+     Save ID was not pressed. An incomplete ID never blocks the
+     speaker-selection path. */
+  function prepareVoiceMode(){
+    var typed=typedModelId();
+    if(validModelId(typed) && typed!==state.savedModelId) activateFishVoice(typed);
+    else refreshVoiceMode();
+    return fishVoiceActive();
+  }
+
+  /* ---------------- themes ---------------- */
+  function buildThemes(box){
+    box.innerHTML="";
+    THEMES.forEach(function(th){
+      var b=document.createElement("button");
+      b.type="button"; b.className="theme-btn"; b.dataset.theme=th.id;
+      b.setAttribute("aria-pressed", document.documentElement.dataset.theme===th.id ? "true":"false");
+      b.innerHTML='<span class="dot" style="background:'+th.dot+'"></span>'+th.label;
+      b.addEventListener("click",function(){ setTheme(th.id); });
+      box.appendChild(b);
+    });
+  }
+  function setTheme(id,silent){
+    document.documentElement.dataset.theme=id;
+    document.querySelectorAll(".theme-btn").forEach(function(b){
+      b.setAttribute("aria-pressed", b.dataset.theme===id ? "true":"false");
+    });
+    lsSave({theme:id});
+    if(!silent) toast(id.charAt(0).toUpperCase()+id.slice(1)+" theme");
+  }
+  buildThemes($("themeGrid")); buildThemes($("themeGridMobile"));
+  if(saved.theme) setTheme(saved.theme,true);
+
+  /* ---------------- wave ---------------- */
+  var wave=$("wave"), heights=[10,18,26,14,30,20,12,28,34,16,24,10,30,18,26,14,32,20,12,28,16,24,34,14,22,10,28,18,30,12,24,16,32,20,14,26,10,22,30,16];
+  heights.forEach(function(h,i){
+    var bar=document.createElement("i"); bar.style.height=h+"px";
+    bar.style.animationDelay=(i*0.045)+"s"; wave.appendChild(bar);
+  });
+  function setPlaying(on){ wave.classList.toggle("playing", !!on); }
+
+  /* ---------------- mode ---------------- */
+  function setMode(mode){
+    state.mode=mode; document.body.dataset.mode=mode;
+    $("modeSingle").setAttribute("aria-pressed", mode==="single"?"true":"false");
+    $("modeDialogue").setAttribute("aria-pressed", mode==="dialogue"?"true":"false");
+    $("editorTitle").textContent = mode==="single" ? "Script Editor" : "Dialogue Editor";
+    $("dialogueTools").style.display = mode==="dialogue" ? "flex" : "none";
+    lsSave({mode:mode});
+    updateMeta();
+  }
+  $("modeSingle").addEventListener("click",function(){ setMode("single"); });
+  $("modeDialogue").addEventListener("click",function(){ setMode("dialogue"); });
+
+  /* ---------------- emotions ---------------- */
+  var chipsBox=$("emotionChips");
+  var emotionSelect=$("emotionSelect");
+  EMOTIONS.forEach(function(em){
+    var o=document.createElement("option"); o.value=em.id; o.textContent=em.label;
+    emotionSelect.appendChild(o);
+  });
+  function setEmotion(id,insert){
+    state.emotion=id; emotionSelect.value=id;
+    chipsBox.querySelectorAll(".chip").forEach(function(c){
+      c.setAttribute("aria-pressed", c.dataset.emotion===id?"true":"false");
+    });
+    lsSave({emotion:id});
+    if(insert && id!=="normal") insertAtCursor(emotionTag(id)+" ");
+  }
+  emotionSelect.addEventListener("change",function(){
+    setEmotion(emotionSelect.value,true);
+    toast(emotionById(emotionSelect.value).label+" emotion");
+  });
+  EMOTIONS.forEach(function(em){
+    var b=document.createElement("button");
+    b.type="button"; b.className="chip"; b.textContent=em.label; b.dataset.emotion=em.id;
+    b.setAttribute("aria-pressed", em.id==="normal"?"true":"false");
+    b.addEventListener("click",function(){
+      setEmotion(em.id,true);
+      toast(em.label+" emotion");
+    });
+    chipsBox.appendChild(b);
+  });
+  function emotionTag(id){
+    return $("fishModel").value==="s1" ? "("+id+")" : "["+id+"]";
+  }
+
+  /* ---------------- script tools ---------------- */
+  var scriptEl=$("script");
+  var dialogueEl=$("dialogueScript");
+  function activeEditor(){ return state.mode==="dialogue" ? dialogueEl : scriptEl; }
+  function insertAtCursor(text){
+    var el=activeEditor();
+    var start=(el.selectionStart==null?el.value.length:el.selectionStart);
+    var end=(el.selectionEnd==null?el.value.length:el.selectionEnd);
+    var prefix=(start>0 && !/\s/.test(el.value.charAt(start-1)) && text.charAt(0)!==" ") ? " " : "";
+    el.value=el.value.slice(0,start)+prefix+text+el.value.slice(end);
+    el.focus();
+    var pos=start+prefix.length+text.length; el.setSelectionRange(pos,pos);
+    updateMeta(); saveScripts();
+  }
+  function saveScripts(){ lsSave({script:scriptEl.value,dialogue:dialogueEl.value}); }
+  function updateMeta(){}
+  scriptEl.addEventListener("input",function(){ updateMeta(); saveScripts(); });
+  dialogueEl.addEventListener("input",function(){ updateMeta(); saveScripts(); });
+  $("insertPauseBtn").addEventListener("click",function(){
+    insertAtCursor("[pause] ");
+  });
+  $("clearBtn").addEventListener("click",function(){
+    activeEditor().value=""; activeEditor().focus();
+    updateMeta(); saveScripts(); setStatus("Cleared."); toast("Cleared");
+  });
+
+  /* ---------------- dialogue ---------------- */
+  function speakerOptions(selected){
+    return SPEAKERS.map(function(s){
+      return '<option value="'+s.name+'"'+(s.name===selected?" selected":"")+'>'+s.name+' · '+s.gLabel+'</option>';
+    }).join("");
+  }
+  function renderDlgSpeakers(){
+    var box=$("dlgSpeakers"); box.innerHTML="";
+    if(fishVoiceActive()){
+      var note=document.createElement("p");
+      note.className="fish-note show"; note.style.marginTop="0";
+      note.textContent="My Fish Voice is selected — every dialogue line will speak in your Voice Model ID voice. No speaker selection needed. Clear the API key or Voice Model ID to choose speakers instead.";
+      box.appendChild(note);
+    }
+    state.dlgSpeakers.forEach(function(sp,i){
+      var row=document.createElement("div"); row.className="dlg-speaker";
+      row.innerHTML='<span class="dlg-tag">S'+(i+1)+'</span>'+
+        '<select aria-label="S'+(i+1)+' speaker">'+speakerOptions(sp.voice)+'</select>'+
+        '<input type="text" maxlength="32" placeholder="Voice Model ID (optional)" aria-label="S'+(i+1)+' Voice Model ID" autocomplete="off" spellcheck="false">'+
+        '<button type="button" class="icon-btn" aria-label="Remove speaker S'+(i+1)+'">'+
+        '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>';
+      var sel=row.querySelector("select"), inp=row.querySelector("input");
+      inp.value=sp.modelId||"";
+      if(fishVoiceActive()){
+        sel.disabled=true; inp.disabled=true;
+        sel.title="My Fish Voice is selected";
+        inp.title="My Fish Voice is selected";
+        inp.placeholder="Using My Fish Voice";
+      }
+      sel.addEventListener("change",function(){ sp.voice=sel.value; lsSave({dlgSpeakers:state.dlgSpeakers}); });
+      inp.addEventListener("input",function(){ sp.modelId=inp.value.trim(); lsSave({dlgSpeakers:state.dlgSpeakers}); });
+      row.querySelector(".icon-btn").addEventListener("click",function(){
+        if(state.dlgSpeakers.length<=1){ toast("You need at least 1 speaker"); return; }
+        state.dlgSpeakers.splice(i,1);
+        lsSave({dlgSpeakers:state.dlgSpeakers}); renderDlgSpeakers();
+        toast("Speaker removed");
+      });
+      box.appendChild(row);
+    });
+  }
+  $("addSpeakerBtn").addEventListener("click",function(){
+    if(state.dlgSpeakers.length>=8){ toast("Maximum 8 speakers"); return; }
+    var used=state.dlgSpeakers.map(function(x){return x.voice;});
+    var next=SPEAKERS.filter(function(x){ return used.indexOf(x.name)===-1; })[0]||SPEAKERS[0];
+    state.dlgSpeakers.push({voice:next.name,modelId:""});
+    lsSave({dlgSpeakers:state.dlgSpeakers}); renderDlgSpeakers();
+    var n=state.dlgSpeakers.length;
+    if(!dialogueEl.value.trim() || /\n$/.test(dialogueEl.value)) dialogueEl.value+="S"+n+": ";
+    else dialogueEl.value+="\nS"+n+": ";
+    dialogueEl.focus(); updateMeta(); saveScripts();
+    toast("S"+n+" speaker added");
+  });
+  function dialogueLines(){
+    var lines=[], current=null;
+    /* Also accept pasted one-line dialogue: "S1: ... S2: ..." */
+    var source=dialogueEl.value.replace(/([^\n])\s+(S\d+\s*:)/gi,"$1\n$2");
+    source.split(/\r?\n/).forEach(function(raw){
+      var m=raw.match(/^\s*S(\d+)\s*:\s*(.*)$/i);
+      if(m){
+        var idx=parseInt(m[1],10)-1;
+        var sp=state.dlgSpeakers[idx]||state.dlgSpeakers[0];
+        current={speaker:speakerByName(sp.voice),emotion:state.emotion,
+                 text:m[2].trim(),modelId:sp.modelId||"",tag:"S"+(idx+1)};
+        lines.push(current);
+      } else if(current && raw.trim()){
+        current.text=(current.text+" "+raw.trim()).trim();
+      } else if(raw.trim()){
+        var sp0=state.dlgSpeakers[0];
+        current={speaker:speakerByName(sp0.voice),emotion:state.emotion,
+                 text:raw.trim(),modelId:sp0.modelId||"",tag:"S1"};
+        lines.push(current);
+      }
+    });
+    return lines.filter(function(l){ return l.text; });
+  }
+  renderDlgSpeakers();
+
+  /* ---------------- speakers ---------------- */
+  var FILTERS=[
+    {id:"all",label:"All"},{id:"bengali",label:"Bengali"},{id:"english",label:"English"},
+    {id:"hindi",label:"Hindi"},{id:"narrator",label:"Narrator"}
+  ];
+  FILTERS.forEach(function(f){
+    var b=document.createElement("button");
+    b.type="button"; b.className="chip"; b.textContent=f.label; b.dataset.filter=f.id;
+    b.setAttribute("aria-pressed", f.id==="all"?"true":"false");
+    b.addEventListener("click",function(){
+      state.filter=f.id;
+      $("speakerFilters").querySelectorAll(".chip").forEach(function(c){
+        c.setAttribute("aria-pressed", c.dataset.filter===f.id?"true":"false");
+      });
+      renderSpeakers();
+    });
+    $("speakerFilters").appendChild(b);
+  });
+  $("speakerSearch").addEventListener("input",renderSpeakers);
+  function renderSpeakers(){
+    var q=$("speakerSearch").value.trim().toLowerCase();
+    var list=$("speakerList"); list.innerHTML="";
+    var shown=0, lastGroup="";
+    SPEAKERS.forEach(function(s){
+      if(state.filter!=="all" && s.group!==state.filter) return;
+      if(q && (s.name+" "+s.type+" "+s.gLabel).toLowerCase().indexOf(q)===-1) return;
+      shown++;
+      if(s.gLabel!==lastGroup){
+        lastGroup=s.gLabel;
+        var gh=document.createElement("div"); gh.className="group-head"; gh.textContent=s.gLabel;
+        list.appendChild(gh);
+      }
+      var row=document.createElement("div");
+      row.className="speaker"; row.setAttribute("role","button"); row.tabIndex=0;
+      row.setAttribute("aria-pressed", (!fishVoiceActive() && state.speaker.name===s.name)?"true":"false");
+      row.setAttribute("aria-label","Select "+s.name);
+      row.innerHTML=
+        '<span class="avatar" style="background:'+s.color+'">'+s.name.charAt(0)+'</span>'+
+        '<span class="s-meta"><b>'+s.name+'</b><span>'+s.type+'</span></span>'+
+        '<span class="selected-tag">Selected</span>'+
+        '<button type="button" class="preview" aria-label="Preview '+s.name+'">'+
+          '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg></button>';
+      function pick(){
+        if(fishVoiceActive()){
+          toast("My Fish Voice is selected. Clear the API key or Voice Model ID to choose a speaker.");
+          return;
+        }
+        state.speaker=s; lsSave({speaker:s.name}); renderSpeakers(); toast(s.name+" selected");
+      }
+      row.addEventListener("click",pick);
+      row.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); pick(); } });
+      row.querySelector(".preview").addEventListener("click",function(e){
+        e.stopPropagation();
+        if(fishVoiceActive()){
+          toast("My Fish Voice is selected. Clear the API key or Voice Model ID to choose a speaker.");
+          return;
+        }
+        state.speaker=s; lsSave({speaker:s.name}); renderSpeakers(); previewSpeaker(s);
+      });
+      list.appendChild(row);
+    });
+    if(!shown) list.innerHTML='<p class="empty">No speaker found.</p>';
+    $("speakerMeta").textContent=fishVoiceActive() ? "My Fish Voice selected" : shown+" speakers";
+  }
+  renderSpeakers();
+
+  /* ---------------- browser voice ---------------- */
+  var systemVoices=[];
+  function loadVoices(){ if(window.speechSynthesis) systemVoices=speechSynthesis.getVoices()||[]; }
+  if(window.speechSynthesis){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function pickSystemVoice(speaker){
+    if(!systemVoices.length) loadVoices();
+    var exact=(speaker.lang||"en-US").toLowerCase();
+    var pool=systemVoices.filter(function(v){ return (v.lang||"").toLowerCase().replace("_","-")===exact; });
+    if(!pool.length){
+      var langPrefix=exact.split("-")[0];
+      pool=systemVoices.filter(function(v){ return (v.lang||"").toLowerCase().indexOf(langPrefix)===0; });
+    }
+    if(!pool.length) pool=systemVoices.slice();
+    if(!pool.length) return null;
+    var femaleNames=/female|zira|aria|jenny|samantha|karen|moira|fiona|veena|lekha|nabanita|tanishaa|google.*(hindi|bengali)|microsoft.*(zira|aria|jenny)/i;
+    var maleNames=/male|david|daniel|alex|fred|ravi|hemant|bashkar|microsoft.*(david|guy|christopher)/i;
+    var wantFemale=/Female/.test(speaker.type);
+    var match=pool.filter(function(v){ return wantFemale?femaleNames.test(v.name):maleNames.test(v.name); });
+    var list=match.length?match:pool;
+    var idx=SPEAKERS.indexOf(speaker);
+    return list[Math.abs(idx)%list.length];
+  }
+  /* Browser voices must finish the WHOLE script. Sending the full
+     script as one utterance breaks on Chrome/Android: long
+     utterances get cut off, an emoji (read out as e.g. "red heart")
+     or a voice/language mismatch raises an error, and the old code
+     aborted everything on that first error. So: strip emoji and
+     emotion tags, split into short sentence chunks, speak them one
+     by one, retry a failed chunk once with the default voice, then
+     skip it and keep going — never quit mid-script. */
+  var EMOTION_TAG="excited|happy|sad|angry|fearful|surprised|sarcastic|serious|curious|shouting|disgusted|normal";
+  function cleanForBrowser(text){
+    return String(text||"")
+      .replace(new RegExp("\\[("+EMOTION_TAG+")\\]","gi"),"")
+      .replace(new RegExp("\\(("+EMOTION_TAG+")\\)","gi"),"")
+      .replace(/\[(laughing|sigh|breath|whisper|shout|crying|gasp|pause|break|emphasis)\]/gi,"")
+      .replace(/[\uD83C-\uDBFF][\uDC00-\uDFFF]/g,"")  /* emoji pairs */
+      .replace(/[\u2600-\u27BF\uFE0F\u200D\uFFFD]/g,"") /* ❤ ♥ symbols, VS16, ZWJ */
+      .replace(/[*_`~#]/g,"")
+      .replace(/[ \t]+/g," ")
+      .trim();
+  }
+  /* Split cleaned text into chunks of at most ~140 chars (well under
+     the ~15s Chrome cutoff), preferring sentence, then clause, then
+     word boundaries. Every word of the script stays, in order. */
+  function splitChunks(text){
+    var MAX=140, pieces=[];
+    var sentences=text.match(/[^.!?।…\n]+[.!?।…]*["'”’)]*\s*/g)||[text];
+    sentences.forEach(function(s){
+      s=s.trim(); if(!s) return;
+      while(s.length>MAX){
+        var cut=-1, m;
+        var head=s.slice(0,MAX+1);
+        var re=/[,;:—–]\s/g;
+        while((m=re.exec(head))!==null){ if(m.index>40) cut=m.index+1; }
+        if(cut<0) cut=head.lastIndexOf(" ");
+        if(cut<40) cut=MAX;
+        pieces.push(s.slice(0,cut).trim());
+        s=s.slice(cut).trim();
+      }
+      if(s) pieces.push(s);
+    });
+    var chunks=[], cur="";
+    pieces.forEach(function(p){
+      if(cur && (cur.length+1+p.length)>MAX){ chunks.push(cur); cur=p; }
+      else cur=cur?cur+" "+p:p;
+    });
+    if(cur) chunks.push(cur);
+    return chunks;
+  }
+  /* Queue items for a script: {pause:ms} and {text,emotion} chunks.
+     Inline [happy] / (happy) tags steer the chunks after them;
+     [pause] / [pause:2s] become timed gaps. */
+  function speechQueue(text,emotionId){
+    var items=[], emotion=emotionId||"normal";
+    var tagRe=new RegExp("\\[pause(?::([\\d.]+)s?)?\\]|\\[("+EMOTION_TAG+")\\]|\\(("+EMOTION_TAG+")\\)","gi");
+    var last=0, m;
+    function addText(raw){
+      /* Keep Bengali / Hindi / English in separate chunks so each
+         part is spoken by a voice for its own language. */
+      var clean=cleanForBrowser(raw), runs=[], run="", runClass="";
+      for(var k=0;k<clean.length;k++){
+        var ch=clean.charAt(k);
+        var cls=/[\u0980-\u09FF]/.test(ch)?"bn":/[\u0900-\u0963\u0966-\u097F]/.test(ch)?"hi":/[A-Za-z]/.test(ch)?"en":"";
+        if(cls && runClass && cls!==runClass){ runs.push(run); run=""; runClass=""; }
+        if(cls) runClass=cls;
+        run+=ch;
+      }
+      if(run.trim()) runs.push(run);
+      /* Merge short runs (e.g. "Generate Voice" inside a Bengali
+         sentence) into their neighbours, so one sentence is not
+         chopped into fragments. Long runs keep their own voice. */
+      var merged=[];
+      runs.forEach(function(r){
+        if(merged.length && (r.trim().length<30 || merged[merged.length-1].trim().length<30))
+          merged[merged.length-1]+=r;
+        else merged.push(r);
+      });
+      merged.forEach(function(r){
+        splitChunks(r).forEach(function(c){
+          if(c) items.push({text:c,emotion:emotion});
+        });
+      });
+    }
+    while((m=tagRe.exec(text))!==null){
+      addText(text.slice(last,m.index));
+      if(m[2]||m[3]) emotion=(m[2]||m[3]).toLowerCase();
+      else items.push({pause:clamp((parseFloat(m[1])||1)*1000,200,5000)});
+      last=m.index+m[0].length;
+    }
+    addText(text.slice(last));
+    return items;
+  }
+  /* Pick a system voice that matches the chunk's own script
+     (Bengali / Hindi / English), so u.voice and u.lang never
+     disagree — that mismatch made Android stop after a word or
+     two. No matching voice -> null, and the browser's own engine
+     picks by language instead of being forced a wrong voice. */
+  function chunkLangPrefix(text,speaker){
+    if(/[\u0980-\u09FF]/.test(text)) return "bn";
+    if(/[\u0900-\u097F]/.test(text)) return "hi";
+    if(/[A-Za-z]/.test(text)) return "en";
+    return (speaker.lang||"en-US").split("-")[0].toLowerCase();
+  }
+  function pickVoiceForChunk(speaker,prefix){
+    if(!systemVoices.length) loadVoices();
+    var pool=systemVoices.filter(function(v){
+      return (v.lang||"").toLowerCase().replace("_","-").indexOf(prefix)===0;
+    });
+    if(!pool.length) return null;
+    var exact=(speaker.lang||"").toLowerCase();
+    var exactPool=pool.filter(function(v){
+      return (v.lang||"").toLowerCase().replace("_","-")===exact;
+    });
+    if(exactPool.length) pool=exactPool;
+    var femaleNames=/female|zira|aria|jenny|samantha|karen|moira|fiona|veena|lekha|nabanita|tanishaa/i;
+    var maleNames=/male|david|daniel|alex|fred|ravi|hemant|bashkar|guy|christopher/i;
+    var wantFemale=/Female/.test(speaker.type);
+    var match=pool.filter(function(v){ return wantFemale?femaleNames.test(v.name):maleNames.test(v.name); });
+    var list=match.length?match:pool;
+    var idx=SPEAKERS.indexOf(speaker);
+    return list[Math.abs(idx)%list.length];
+  }
+  var activeUtterances=[]; /* strong refs: utterances must not be GC'd */
+
+  /* Built-in voices play REAL streamed TTS audio, not the device
+     speechSynthesis engine (which silently stops mid-script on
+     many Android phones, especially for Bengali). Each chunk is
+     played through an Audio element from Google Translate TTS;
+     speechSynthesis is only a per-chunk fallback if a chunk's
+     audio fails twice. Fish Audio path is untouched. */
+  var builtInAudio=new Audio();
+  builtInAudio.preload="auto";
+  window.__vsBuiltInAudio=builtInAudio;
+  function googleTlFor(speaker,text){
+    /* Non-Latin script decides the language; Latin text follows
+       the chosen speaker (bn-BD / bn-IN / en-US / en-GB / hi-IN). */
+    if(/[\u0980-\u09FF]/.test(text))
+      return (speaker.lang||"").toLowerCase().indexOf("bn")===0 ? speaker.lang : "bn";
+    if(/[\u0900-\u097F]/.test(text))
+      return (speaker.lang||"").toLowerCase().indexOf("hi")===0 ? speaker.lang : "hi";
+    return speaker.lang||"en-US";
+  }
+  function googleTtsUrl(text,tl){
+    return "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl="+
+      encodeURIComponent(tl)+"&q="+encodeURIComponent(text);
+  }
+  window.__vsBuiltIn={googleTtsUrl:googleTtsUrl,googleTlFor:googleTlFor,
+    splitChunks:splitChunks,speechQueue:speechQueue,cleanForBrowser:cleanForBrowser};
+  function stopBuiltInAudio(){ try{ builtInAudio.pause(); }catch(e){} }
+
+  function speakParts(text,speaker,emotionId,done,onProgress){
+    var token=++state.speakToken;
+    var items=speechQueue(String(text||""),emotionId);
+    var totalChunks=items.filter(function(it){ return !!it.text; }).length;
+    var i=0, spokenChunks=0, failedChunks=0, fallbackChunks=0, finished=false;
+    var chunkUrls=[];
+    window.__vsSpeechLog=[];
+    if(!totalChunks){ if(done)done(false,{spoken:0,failed:0,total:0,urls:[]}); return; }
+    setPlaying(true);
+    function finish(ok){
+      if(finished) return; finished=true;
+      setPlaying(false);
+      if(done)done(ok,{spoken:spokenChunks,failed:failedChunks,
+        fallback:fallbackChunks,total:totalChunks,urls:chunkUrls});
+    }
+    function next(){
+      if(token!==state.speakToken){ setPlaying(false); return; }
+      if(i>=items.length){ finish(spokenChunks>0); return; }
+      var item=items[i++];
+      if(item.pause){ setTimeout(next,item.pause); return; }
+      speakChunk(item,0);
+    }
+    function speakChunk(item,attempt){
+      if(token!==state.speakToken){ setPlaying(false); return; }
+      var em=emotionById(item.emotion);
+      var tl=googleTlFor(speaker,item.text);
+      var baseUrl=googleTtsUrl(item.text,tl);
+      var entry;
+      if(attempt===0){
+        entry={text:item.text,tl:tl,url:baseUrl,attempt:0,event:"speak"};
+        window.__vsSpeechLog.push(entry);
+        if(onProgress) onProgress(spokenChunks+failedChunks+1,totalChunks);
+      } else {
+        entry=window.__vsSpeechLog[window.__vsSpeechLog.length-1];
+        entry.attempt=attempt; entry.event="retry";
+      }
+      var settled=false, startedAt=Date.now(), lastTime=-1, lastAdvance=Date.now();
+      var rate=clamp(parseFloat($("speed").value)*speaker.rate*em.rate,0.5,2);
+      function cleanup(){ clearInterval(watchdog); }
+      function succeed(){
+        if(settled) return; settled=true; cleanup();
+        entry.event="end"; spokenChunks++; chunkUrls.push(baseUrl);
+        next();
+      }
+      function fail(how){
+        if(settled) return; settled=true; cleanup();
+        if(token!==state.speakToken) return;
+        entry.event=how;
+        stopBuiltInAudio();
+        if(attempt===0) setTimeout(function(){ speakChunk(item,1); },250);
+        else fallbackChunk(item,entry);
+      }
+      /* Watchdog: a chunk that never starts, stalls, or never
+         ends must not hang the script — retry, then fall back. */
+      var watchdog=setInterval(function(){
+        if(token!==state.speakToken){ cleanup(); return; }
+        if(settled){ cleanup(); return; }
+        var elapsed=Date.now()-startedAt;
+        if(builtInAudio.ended){ succeed(); return; }
+        if(builtInAudio.currentTime!==lastTime){
+          lastTime=builtInAudio.currentTime; lastAdvance=Date.now();
+        }
+        var dur=builtInAudio.duration;
+        if(isFinite(dur)&&dur>0&&builtInAudio.currentTime>0){
+          if(elapsed>dur/rate*1000+15000) fail("timeout");
+        } else if(elapsed>20000&&builtInAudio.currentTime===0){
+          fail("no-start");
+        } else if(builtInAudio.currentTime>0&&Date.now()-lastAdvance>15000){
+          fail("stalled");
+        }
+      },1000);
+      builtInAudio.onended=function(){ if(token===state.speakToken) succeed(); };
+      builtInAudio.onerror=function(){ if(token===state.speakToken) fail("error"); };
+      try{
+        builtInAudio.src=attempt===0?baseUrl:baseUrl+"&_retry=1";
+        builtInAudio.playbackRate=rate;
+        try{ builtInAudio.preservesPitch=true; }catch(e){}
+        builtInAudio.volume=clamp(parseFloat($("volume").value)*em.vol,0,1);
+        var p=builtInAudio.play();
+        if(p&&p.catch) p.catch(function(){
+          if(token===state.speakToken) fail("play-rejected");
+        });
+      }catch(e){ fail("error"); }
+    }
+    /* Last resort for ONE chunk: device voice. Whatever happens,
+       the remaining chunks still play — never quit mid-script. */
+    function fallbackChunk(item,entry){
+      if(token!==state.speakToken){ setPlaying(false); return; }
+      fallbackChunks++;
+      entry.event="fallback-speechSynthesis";
+      if(!window.speechSynthesis){ failedChunks++; next(); return; }
+      var em=emotionById(item.emotion);
+      var prefix=chunkLangPrefix(item.text,speaker);
+      var u=new SpeechSynthesisUtterance(item.text);
+      var v=pickVoiceForChunk(speaker,prefix);
+      if(v) u.voice=v;
+      u.lang=v?v.lang:prefix==="bn"?"bn-BD":prefix==="hi"?"hi-IN":
+        (speaker.lang||"en-US").toLowerCase().indexOf(prefix)===0?speaker.lang:"en-US";
+      u.rate=clamp(parseFloat($("speed").value)*speaker.rate*em.rate,0.5,2);
+      u.pitch=clamp(parseFloat($("pitch").value)*speaker.pitch*em.pitch,0,2);
+      u.volume=clamp(parseFloat($("volume").value)*em.vol,0,1);
+      activeUtterances.push(u);
+      var settled=false;
+      var estMs=item.text.length/(13*u.rate)*1000;
+      var timer=setTimeout(function(){
+        if(settled) return; settled=true;
+        try{ speechSynthesis.cancel(); }catch(e){}
+        state.lastSpeechCancelAt=Date.now();
+        failedChunks++; entry.event="fallback-timeout";
+        setTimeout(next,200);
+      },clamp(estMs*2+6000,10000,40000));
+      u.onend=function(){
+        if(settled||token!==state.speakToken) return;
+        settled=true; clearTimeout(timer); spokenChunks++; next();
+      };
+      u.onerror=function(ev){
+        if(settled||token!==state.speakToken) return;
+        var err=(ev&&ev.error)||"";
+        if(err==="canceled"||err==="interrupted") return;
+        settled=true; clearTimeout(timer); failedChunks++; next();
+      };
+      try{ speechSynthesis.speak(u); }
+      catch(e){ if(!settled){ settled=true; clearTimeout(timer); failedChunks++; next(); } }
+    }
+    next();
+  }
+  /* Preview line only. This is reachable ONLY from a speaker
+     preview button / Test Voice — never from Generate Voice,
+     which always speaks the script editor text. */
+  function previewSpeaker(s){
+    stopAll(true);
+    setStatus("Preview only ("+s.name+") — press Generate Voice to hear your script.");
+    speakParts("Hello, I am "+s.name+". I will read your script.", s, "normal", function(ok){
+      setStatus(ok ? "Preview done. Press Generate Voice to hear your script."
+                   : "Preview could not be played.", ok?"ok":"err");
+    });
+  }
+
+  /* ---------------- sliders ---------------- */
+  function bindSlider(id,outId,fmt){
+    var el=$(id);
+    function show(){ $(outId).textContent=fmt(parseFloat(el.value)); }
+    el.addEventListener("input",function(){ show(); lsSave({speed:$("speed").value,pitch:$("pitch").value,volume:$("volume").value}); }); show();
+  }
+  bindSlider("speed","speedOut",function(v){ return v.toFixed(2)+"x"; });
+  bindSlider("pitch","pitchOut",function(v){ return v.toFixed(2); });
+  bindSlider("volume","volumeOut",function(v){ return Math.round(v*100)+"%"; });
+
+  /* ---------------- API keys ---------------- */
+  function activeApiKey(){ return $("apiKey").value.trim(); }
+  function refreshApiStatus(){
+    var has=!!activeApiKey();
+    $("apiStatus").classList.toggle("on",has);
+    if(fishVoiceActive()){
+      $("apiStatusText").textContent="My Fish Voice active";
+      $("fishMeta").textContent="Voice selected";
+    } else if(validModelId(typedModelId())){
+      $("apiStatusText").textContent="Choose a speaker or add API key";
+      $("fishMeta").textContent="Add API key";
+    } else if(has){
+      $("apiStatusText").textContent="Fish Audio connected";
+      $("fishMeta").textContent="Choose a speaker";
+    } else {
+      $("apiStatusText").textContent="Built-in voice ready";
+      $("fishMeta").textContent="Optional";
+    }
+  }
+  /* Live both ways: typing the second of (API key, Voice ID) selects
+     My Fish Voice at once; clearing either one brings speaker
+     selection back at once. */
+  $("apiKey").addEventListener("input",function(){
+    var typed=$("apiKey").value.trim();
+    if(state.activeKey>=0 && (!typed || !state.keys[state.activeKey] ||
+        state.keys[state.activeKey].value!==typed)){
+      state.activeKey=-1; lsSave({activeKey:-1}); renderKeys();
+    }
+    if(!typed) lsSave({apiKey:""});
+    refreshVoiceMode();
+  });
+  $("voiceModelId").addEventListener("input",function(){
+    var typed=typedModelId();
+    if(validModelId(typed)){ state.savedModelId=typed; lsSave({voiceModelId:typed}); }
+    else if(!typed && state.savedModelId){ state.savedModelId=""; lsSave({voiceModelId:""}); }
+    refreshVoiceMode();
+  });
+  function maskKey(k){
+    if(k.length<=8) return "••••";
+    return k.slice(0,4)+"••••••••"+k.slice(-4);
+  }
+  function renderKeys(){
+    var box=$("keyList"); box.innerHTML="";
+    if(!state.keys.length){ box.innerHTML='<p class="empty">No API key added yet.</p>'; return; }
+    state.keys.forEach(function(k,i){
+      var row=document.createElement("div"); row.className="key-item";
+      row.innerHTML='<div class="k-meta"><b></b><code></code></div>'+
+        '<button type="button" class="btn small use-key"></button>'+
+        '<button type="button" class="btn small danger del-key">Delete</button>';
+      row.querySelector("b").textContent=k.name+(i===state.activeKey?" · Active":"");
+      row.querySelector("code").textContent=maskKey(k.value);
+      var use=row.querySelector(".use-key");
+      use.textContent=i===state.activeKey?"Using":"Use";
+      use.disabled=i===state.activeKey;
+      use.addEventListener("click",function(){
+        state.activeKey=i; $("apiKey").value=k.value;
+        lsSave({activeKey:i,apiKey:k.value});
+        renderKeys(); refreshVoiceMode();
+        toast(fishVoiceActive() ? "My Fish Voice selected" : k.name+" active");
+      });
+      row.querySelector(".del-key").addEventListener("click",function(){
+        state.keys.splice(i,1);
+        if(state.activeKey===i){ state.activeKey=state.keys.length?0:-1; $("apiKey").value=state.activeKey>=0?state.keys[0].value:""; }
+        else if(state.activeKey>i) state.activeKey--;
+        lsSave({keys:state.keys,activeKey:state.activeKey,apiKey:$("apiKey").value.trim()});
+        renderKeys(); refreshVoiceMode();
+        toast(!activeApiKey() && validModelId(typedModelId())
+          ? "Key deleted — choose a speaker" : "Key deleted");
+      });
+      box.appendChild(row);
+    });
+  }
+  $("addKeyBtn").addEventListener("click",function(){
+    var value=$("keyValue").value.trim();
+    if(!value){ toast("Enter an API key"); $("keyValue").focus(); return; }
+    var name=$("keyName").value.trim()||("Key "+(state.keys.length+1));
+    state.keys.push({name:name,value:value});
+    state.activeKey=state.keys.length-1;
+    $("apiKey").value=value; $("keyName").value=""; $("keyValue").value="";
+    lsSave({keys:state.keys,activeKey:state.activeKey,apiKey:value});
+    renderKeys(); refreshVoiceMode();
+    toast(fishVoiceActive() ? "My Fish Voice selected" : name+" added");
+  });
+
+  /* ---------------- modals / links ---------------- */
+  function openModal(id){ $(id).classList.add("open"); }
+  function closeModal(id){ $(id).classList.remove("open"); }
+  document.querySelectorAll("[data-close]").forEach(function(b){
+    b.addEventListener("click",function(){ closeModal(b.dataset.close); });
+  });
+  document.querySelectorAll(".modal-back").forEach(function(m){
+    m.addEventListener("click",function(e){ if(e.target===m) m.classList.remove("open"); });
+  });
+  document.addEventListener("keydown",function(e){
+    if(e.key==="Escape"){ document.querySelectorAll(".modal-back.open").forEach(function(m){m.classList.remove("open");}); }
+  });
+  function openKeys(){ renderKeys(); openModal("keysModal"); }
+  $("manageKeysBtn").addEventListener("click",openKeys);
+  function openLinkSettings(focusId){
+    $("linkFacebook").value=state.links.facebook;
+    $("linkWebsite").value=state.links.website;
+    $("linkSupport").value=state.links.support;
+    openModal("linkModal");
+    if(focusId) setTimeout(function(){ $(focusId).focus(); },60);
+  }
+  $("supportLinkSettingsBtn").addEventListener("click",function(){ closeModal("supportModal"); openLinkSettings("linkSupport"); });
+  $("saveLinksBtn").addEventListener("click",function(){
+    state.links.facebook=$("linkFacebook").value.trim();
+    state.links.website=$("linkWebsite").value.trim();
+    state.links.support=$("linkSupport").value.trim();
+    lsSave({links:state.links,linksVersion:3});
+    closeModal("linkModal"); toast("Links saved");
+  });
+  document.querySelectorAll("[data-nav]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var kind=b.dataset.nav;
+      if(kind==="support" && !state.links.support){ openModal("supportModal"); return; }
+      var url=state.links[kind];
+      if(!url){
+        openLinkSettings(kind==="facebook"?"linkFacebook":kind==="website"?"linkWebsite":"linkSupport");
+        toast(kind==="facebook"?"Enter the Facebook link":"Enter a link");
+        return;
+      }
+      window.open(url,"_blank","noopener");
+    });
+  });
+  $("copyTelegramBtn").addEventListener("click",function(){
+    if(navigator.clipboard) navigator.clipboard.writeText("@IshtiaqsTechHub").then(function(){ toast("Copied: @IshtiaqsTechHub"); });
+  });
+
+  /* ---------------- generate ---------------- */
+  function fishText(text,emotionId){
+    var t=text.replace(/\[pause(?::[\d.]+s)?\]/gi," ... ").trim();
+    if(emotionId && emotionId!=="normal"){
+      var tag=emotionTag(emotionId);
+      if(t.indexOf(tag)!==0) t=tag+" "+t;
+    }
+    return t;
+  }
+  function fishGenerate(text,emotionId,modelId,isPreview){
+    var key=activeApiKey();
+    var format=$("fishFormat").value;
+    var body={
+      text:fishText(text,emotionId),
+      format:format,
+      latency:"balanced",
+      normalize:true,
+      temperature:0.7,
+      top_p:0.7,
+      chunk_length:200,
+      prosody:{ speed:parseFloat($("speed").value), volume:Math.round((parseFloat($("volume").value)-1)*12) }
+    };
+    if(format==="mp3") body.mp3_bitrate=128;
+    /* Callers pass the Voice Model ID only when My Fish Voice is
+       active (API key + ID), or a dialogue line's own model ID. */
+    var ref=(modelId||"").trim();
+    if(ref) body.reference_id=ref;
+    /* Generate and preview keep separate abort controllers, so
+       starting Generate cancels a preview request instead of the
+       preview audio arriving later and sounding like the result. */
+    var controller=new AbortController();
+    if(isPreview) state.previewAbort=controller; else state.abort=controller;
+    return fetch("https://api.fish.audio/v1/tts",{
+      method:"POST",
+      headers:{
+        "Authorization":"Bearer "+key,
+        "Content-Type":"application/json",
+        "model":$("fishModel").value
+      },
+      body:JSON.stringify(body),
+      signal:controller.signal
+    }).then(function(res){
+      if(!res.ok){
+        return res.text().then(function(txt){
+          throw new Error("Fish Audio error "+res.status+(txt?": "+txt.slice(0,180):""));
+        });
+      }
+      return res.blob();
+    });
+  }
+  function addHistory(blob,label,format,autoplay){
+    var url=URL.createObjectURL(blob);
+    var item={url:url,label:label,format:format,time:new Date()};
+    state.history.unshift(item);
+    renderHistory();
+    var audio=$("audio");
+    audio.src=url;
+    var dl=$("downloadAudio");
+    dl.href=url; dl.download="voice-studio."+format; dl.textContent="Download "+format.toUpperCase();
+    $("player").classList.add("show");
+    if(autoplay===false){ setPlaying(false); }
+    else { setPlaying(true); audio.play().catch(function(){ setPlaying(false); }); }
+    return item;
+  }
+  function renderHistory(){
+    $("historyCard").classList.toggle("show", state.history.length>0);
+    $("historyMeta").textContent=state.history.length?state.history.length+" audio":"";
+    var box=$("historyList"); box.innerHTML="";
+    state.history.forEach(function(item,i){
+      var row=document.createElement("div"); row.className="history-item";
+      row.innerHTML='<div class="h-meta"><b></b><span></span></div>'+
+        '<button type="button" class="btn small play-h">Play</button>'+
+        '<a class="btn small" download="voice-studio.'+item.format+'">Download</a>'+
+        '<button type="button" class="btn small danger del-h">Delete</button>';
+      row.querySelector("b").textContent=item.label;
+      row.querySelector("span").textContent=item.format.toUpperCase()+" · "+item.time.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+      var dl=row.querySelector("a"); dl.href=item.url;
+      row.querySelector(".play-h").addEventListener("click",function(){
+        var audio=$("audio"); audio.src=item.url;
+        $("downloadAudio").href=item.url;
+        $("downloadAudio").download="voice-studio."+item.format;
+        $("player").classList.add("show"); setPlaying(true);
+        audio.play().catch(function(){ setPlaying(false); });
+      });
+      row.querySelector(".del-h").addEventListener("click",function(){
+        URL.revokeObjectURL(item.url); state.history.splice(i,1); renderHistory();
+      });
+      box.appendChild(row);
+    });
+  }
+  /* Built-in Download MP3: try to fetch the same streamed chunks
+     and merge them into one MP3. The TTS endpoint sends no CORS
+     header, so many browsers block this fetch — then playback has
+     still worked and the status says download is unavailable
+     instead of faking a file. */
+  function tryBuiltInDownload(urls,label,token){
+    if(!urls||!urls.length) return Promise.resolve(false);
+    var blobs=[], idx=0;
+    function step(){
+      if(token!==state.speakToken) return Promise.resolve(false);
+      if(idx>=urls.length){
+        addHistory(new Blob(blobs,{type:"audio/mpeg"}),label,"mp3",false);
+        return Promise.resolve(true);
+      }
+      return fetch(urls[idx++]).then(function(res){
+        if(!res.ok) throw new Error("download "+res.status);
+        return res.blob();
+      }).then(function(b){ blobs.push(b); return step(); });
+    }
+    return step().catch(function(){ return false; });
+  }
+  $("audio").addEventListener("ended",function(){ setPlaying(false); });
+  $("audio").addEventListener("pause",function(){ setPlaying(false); });
+  $("audio").addEventListener("play",function(){ setPlaying(true); });
+
+  /* Preview/test audio plays on its own element. It never enters
+     the main player, the Generated history, or Download MP3, so
+     the hello preview line can never be mistaken for — or
+     downloaded as — the generated script. */
+  var previewAudio=new Audio(), previewUrl=null;
+  previewAudio.addEventListener("ended",function(){ setPlaying(false); });
+  previewAudio.addEventListener("pause",function(){ setPlaying(false); });
+  function stopPreview(){
+    stopBuiltInAudio();
+    if(state.previewAbort){ try{ state.previewAbort.abort(); }catch(e){} state.previewAbort=null; }
+    state.previewBusy=false;
+    if(!previewAudio.paused) previewAudio.pause();
+    previewAudio.removeAttribute("src");
+    if(previewUrl){ URL.revokeObjectURL(previewUrl); previewUrl=null; }
+  }
+  function playPreviewBlob(blob){
+    stopPreview();
+    previewUrl=URL.createObjectURL(blob);
+    previewAudio.src=previewUrl;
+    setPlaying(true);
+    previewAudio.play().catch(function(){ setPlaying(false); });
+  }
+  /* A new Generate clears the old player first: whatever is in
+     the player / Download MP3 afterwards is this script's audio,
+     never a leftover preview or earlier test. */
+  function clearPlayer(){
+    var audio=$("audio");
+    if(!audio.paused) audio.pause();
+    audio.removeAttribute("src");
+    $("downloadAudio").href="#";
+    $("player").classList.remove("show");
+  }
+  function setGenerating(on){
+    state.generating=on;
+    $("generateBtn").disabled=on;
+    $("generateLabel").textContent=on?"Generating...":"Generate Voice";
+    if(on) setPlaying(true);
+  }
+  function stopAll(silent){
+    state.speakToken++;
+    stopPreview();
+    if(window.speechSynthesis){
+      if(speechSynthesis.speaking||speechSynthesis.pending)
+        state.lastSpeechCancelAt=Date.now();
+      speechSynthesis.cancel();
+    }
+    var audio=$("audio"); if(!audio.paused) audio.pause();
+    if(state.abort){ try{ state.abort.abort(); }catch(e){} state.abort=null; }
+    setPlaying(false); setGenerating(false);
+    if(!silent) setStatus("Stopped.");
+  }
+  $("stopBtn").addEventListener("click",function(){ stopAll(false); });
+
+  $("generateBtn").addEventListener("click",function(){
+    if(state.generating) return;
+    var fishVoice=prepareVoiceMode();
+    var useFish=!!activeApiKey();
+    var partialId=!!typedModelId() && !validModelId(typedModelId());
+
+    if(state.mode==="single"){
+      /* Generate ALWAYS speaks the exact script editor text.
+         The hello preview line is only in previewSpeaker /
+         testFishVoice and can never reach this handler. */
+      var text=scriptEl.value.trim();
+      if(!text){ toast("Enter a script first"); scriptEl.focus(); return; }
+      var quote="\u201C"+scriptExcerpt(text)+"\u201D";
+      if(useFish){
+        stopPreview();
+        if(window.speechSynthesis) speechSynthesis.cancel();
+        state.speakToken++;
+        clearPlayer();
+        setGenerating(true);
+        setStatus((fishVoice ? "Generating your script in My Fish Voice: "
+          : partialId ? "Voice Model ID is incomplete (32 characters) — generating your script with Fish Audio. Fix the ID, or clear it and choose a speaker. Script: "
+          : "Generating your script with Fish Audio: ")+quote);
+        fishGenerate(text,state.emotion,fishVoice?state.savedModelId:"").then(function(blob){
+          setGenerating(false);
+          addHistory(blob,(fishVoice?"My Fish Voice":"Fish Audio")+" · "+scriptExcerpt(text),$("fishFormat").value);
+          setStatus("Voice ready for your script: "+quote+" You can download it.","ok");
+        }).catch(function(err){
+          setGenerating(false); setPlaying(false);
+          if(err && err.name==="AbortError"){ setStatus("Stopped."); return; }
+          setStatus((err&&err.message?err.message:"No voice was returned from Fish Audio.")+" Your script was not generated: "+quote+" Check your API key / Voice Model ID.","err");
+        });
+      } else {
+        stopAll(true);
+        setStatus(state.speaker.name+" is speaking your script: "+quote+
+          (validModelId(typedModelId()) ? " Add your Fish Audio API key to use My Fish Voice." : ""));
+        speakParts(text,state.speaker,state.emotion,function(ok,info){
+          if(!ok){ setStatus("Voice could not be played for your script: "+quote,"err"); return; }
+          if(info&&info.failed){
+            setStatus("Done speaking your script ("+info.spoken+"/"+info.total+" parts played). Press Generate Voice to try the rest again. Download MP3 is unavailable for built-in voice in this browser.","err");
+            return;
+          }
+          if(!info||info.urls.length!==info.total){
+            setStatus("Done speaking your full script. Download MP3 is unavailable for built-in voice in this browser — add a Fish Audio API key to download MP3.","ok");
+            return;
+          }
+          var token=state.speakToken;
+          setStatus("Done speaking your full script. Preparing Download MP3...");
+          tryBuiltInDownload(info.urls,state.speaker.name+" \u00B7 "+scriptExcerpt(text),token).then(function(saved){
+            if(token!==state.speakToken) return;
+            setStatus(saved
+              ? "Done speaking your full script. Download MP3 is ready below."
+              : "Done speaking your full script. Download MP3 is unavailable for built-in voice in this browser — add a Fish Audio API key to download MP3.","ok");
+          });
+        },function(part,total){
+          if(total>1) setStatus(state.speaker.name+" is speaking your script (part "+part+"/"+total+"): "+quote);
+        });
+      }
+      return;
+    }
+
+    /* dialogue: each line's exact editor text is sent, in order */
+    var lines=dialogueLines();
+    if(!lines.length){ toast("Enter a dialogue first"); return; }
+    if(useFish){
+      stopPreview();
+      if(window.speechSynthesis) speechSynthesis.cancel();
+      state.speakToken++;
+      clearPlayer();
+      setGenerating(true);
+      var blobs=[], idx=0;
+      var format=$("fishFormat").value;
+      function nextLine(){
+        if(idx>=lines.length){
+          setGenerating(false);
+          var combined=new Blob(blobs,{type:format==="mp3"?"audio/mpeg":"audio/wav"});
+          addHistory(combined,"Dialogue · "+lines.length+" lines · "+scriptExcerpt(lines[0].text),format);
+          setStatus("Dialogue voice ready for your script. You can download it.","ok");
+          return;
+        }
+        var line=lines[idx];
+        setStatus("Line "+(idx+1)+"/"+lines.length+" — "+(fishVoice?"My Fish Voice":line.speaker.name)+": \u201C"+scriptExcerpt(line.text)+"\u201D");
+        fishGenerate(line.text,line.emotion,fishVoice?state.savedModelId:(validModelId(line.modelId)?line.modelId:"")).then(function(blob){
+          blobs.push(blob); idx++; nextLine();
+        }).catch(function(err){
+          setGenerating(false); setPlaying(false);
+          if(err && err.name==="AbortError"){ setStatus("Stopped."); return; }
+          setStatus((err&&err.message?err.message:"No voice was returned from Fish Audio.")+" Check your API key / Voice Model ID.","err");
+        });
+      }
+      nextLine();
+    } else {
+      stopAll(true);
+      var token=state.speakToken, i=0, failedLines=0, allUrls=[], totalParts=0;
+      setStatus("Dialogue is speaking your script...");
+      (function nextSpeak(){
+        if(token!==state.speakToken) return;
+        if(i>=lines.length){
+          if(failedLines){
+            setStatus("Dialogue done, but "+failedLines+" line(s) could not be played. Press Generate Voice to try again. Download MP3 is unavailable for built-in voice in this browser.","err");
+            return;
+          }
+          if(allUrls.length!==totalParts){
+            setStatus("Dialogue done — full script spoken. Download MP3 is unavailable for built-in voice in this browser — add a Fish Audio API key to download MP3.","ok");
+            return;
+          }
+          var dlToken=state.speakToken;
+          setStatus("Dialogue done — full script spoken. Preparing Download MP3...");
+          tryBuiltInDownload(allUrls,"Dialogue \u00B7 "+lines.length+" lines \u00B7 "+scriptExcerpt(lines[0].text),dlToken).then(function(saved){
+            if(dlToken!==state.speakToken) return;
+            setStatus(saved
+              ? "Dialogue done — full script spoken. Download MP3 is ready below."
+              : "Dialogue done — full script spoken. Download MP3 is unavailable for built-in voice in this browser — add a Fish Audio API key to download MP3.","ok");
+          });
+          return;
+        }
+        var line=lines[i++];
+        setStatus(line.speaker.name+" is speaking ("+i+"/"+lines.length+"): \u201C"+scriptExcerpt(line.text)+"\u201D");
+        speakParts(line.text,line.speaker,line.emotion,function(ok,info){
+          /* A failed line never stops the dialogue: the remaining
+             lines still get spoken to the end. */
+          if(!ok||(info&&info.failed)) failedLines++;
+          if(info){ totalParts+=info.total; allUrls=allUrls.concat(info.urls); }
+          nextSpeak();
+        },function(part,total){
+          if(total>1) setStatus(line.speaker.name+" is speaking ("+i+"/"+lines.length+", part "+part+"/"+total+"): \u201C"+scriptExcerpt(line.text)+"\u201D");
+        });
+        /* speakParts bumps speakToken; re-sync so the next line
+           is not mistaken for a stopped playback. */
+        token=state.speakToken;
+      })();
+    }
+  });
+
+  /* ---------------- Fish save / test / clear ---------------- */
+  $("saveKeyBtn").addEventListener("click",function(){
+    var v=$("apiKey").value.trim();
+    if(!v){ toast("Enter an API key first"); $("apiKey").focus(); return; }
+    lsSave({apiKey:v});
+    var typedId=typedModelId();
+    if(validModelId(typedId)) activateFishVoice(typedId);
+    else refreshVoiceMode();
+    if(fishVoiceActive()){
+      setStatus("API key saved. My Fish Voice is selected — no speaker selection needed.","ok");
+      toast("My Fish Voice selected");
+    } else if(typedId){
+      setStatus("API key saved. Voice Model ID must be 32 characters — or choose a speaker.","err");
+      toast("API key saved");
+    } else {
+      setStatus("API key saved. Choose a speaker — or add a Voice Model ID to speak in your own Fish voice.","ok");
+      toast("API key saved");
+    }
+  });
+  $("clearKeyBtn").addEventListener("click",function(){
+    $("apiKey").value=""; state.activeKey=-1;
+    lsSave({apiKey:"",activeKey:-1});
+    renderKeys(); refreshVoiceMode();
+    setStatus(validModelId(typedModelId())
+      ? "API key cleared. Choose a speaker below — or add your API key to use My Fish Voice."
+      : "API key cleared. Choose a speaker below.");
+    toast("API key cleared — choose a speaker");
+  });
+  $("testKeyBtn").addEventListener("click",function(){
+    var key=activeApiKey();
+    if(!key){ toast("Enter an API key first"); $("apiKey").focus(); return; }
+    setStatus("Testing API key...");
+    fetch("https://api.fish.audio/wallet/self/api-credit",{
+      headers:{"Authorization":"Bearer "+key}
+    }).then(function(res){
+      return res.text().then(function(txt){
+        if(!res.ok) throw new Error("Key is not working ("+res.status+")");
+        var credit="";
+        try{ var j=JSON.parse(txt); credit=j.available_credit||j.credit||""; }catch(e){}
+        setStatus("API key is valid."+(credit!==""?" Credit: "+credit:""),"ok");
+        toast("API key is valid");
+      });
+    }).catch(function(err){
+      setStatus((err&&err.message?err.message:"Key test failed.")+" Check your key.","err");
+    });
+  });
+  $("saveModelBtn").addEventListener("click",function(){
+    var v=$("voiceModelId").value.trim();
+    if(!validModelId(v)){ toast("Voice Model ID must be 32 characters"); setStatus("Voice Model ID must be 32 characters.","err"); $("voiceModelId").focus(); return; }
+    var key=$("apiKey").value.trim();
+    if(key) lsSave({apiKey:key});
+    activateFishVoice(v);
+    if(fishVoiceActive()){
+      setStatus("My Fish Voice is selected. Generate will speak in this voice — no speaker selection needed.","ok");
+      toast("My Fish Voice selected");
+    } else {
+      setStatus("Voice Model ID saved. Add your Fish Audio API key to use My Fish Voice — or choose a speaker below.","ok");
+      toast("Voice Model ID saved");
+    }
+  });
+  $("clearModelBtn").addEventListener("click",function(){
+    $("voiceModelId").value="";
+    deactivateFishVoice();
+    setStatus("Voice Model ID cleared. Choose a speaker.");
+    toast("Voice Model ID cleared — choose a speaker");
+  });
+  /* Test Voice / My Fish Voice preview: preview line ONLY.
+     It plays on the separate preview element — never the main
+     player, history, or Download MP3 — and never disables or
+     replaces Generate Voice, which speaks the user's script. */
+  function testFishVoice(){
+    if(state.generating){ toast("Wait for Generate to finish"); return; }
+    var fishVoice=prepareVoiceMode();
+    var phrase=fishVoice
+      ? "Hello, this is my Fish Audio voice. I will read your script."
+      : "Hello, I am "+state.speaker.name+". I will read your script.";
+    if(activeApiKey()){
+      stopPreview();
+      if(window.speechSynthesis) speechSynthesis.cancel();
+      state.speakToken++;
+      state.previewBusy=true;
+      setPlaying(true);
+      setStatus("Preview only — press Generate Voice to hear your script.");
+      fishGenerate(phrase,"normal",fishVoice?state.savedModelId:"",true).then(function(blob){
+        state.previewBusy=false; state.previewAbort=null;
+        playPreviewBlob(blob);
+        setStatus("Preview only. Press Generate Voice to hear your script.","ok");
+      }).catch(function(err){
+        state.previewBusy=false; state.previewAbort=null; setPlaying(false);
+        if(err && err.name==="AbortError") return;
+        setStatus((err&&err.message?err.message:"Test voice failed.")+" Check your API key / Voice Model ID.","err");
+      });
+    } else {
+      previewSpeaker(state.speaker);
+    }
+  }
+  $("testVoiceBtn").addEventListener("click",testFishVoice);
+  $("fishVoicePreview").addEventListener("click",testFishVoice);
+  $("fishModel").addEventListener("change",function(){ lsSave({fishModel:$("fishModel").value}); });
+  $("fishFormat").addEventListener("change",function(){ lsSave({fishFormat:$("fishFormat").value}); });
+
+  /* ---------------- Video to Audio ---------------- */
+  var videoFileObj=null, videoAudioUrl=null;
+  document.querySelectorAll("[data-video]").forEach(function(b){
+    b.addEventListener("click",function(){ openModal("videoModal"); });
+  });
+  function setVideoFile(f){
+    if(!f) return;
+    videoFileObj=f;
+    $("videoFileName").textContent=f.name+" ("+(f.size/1048576).toFixed(1)+" MB)";
+    $("convertVideoBtn").disabled=false;
+    $("videoStatus").textContent="";
+    $("videoResult").classList.remove("show");
+  }
+  $("videoDrop").addEventListener("click",function(){ $("videoFile").click(); });
+  $("videoDrop").addEventListener("keydown",function(e){
+    if(e.key==="Enter"||e.key===" "){ e.preventDefault(); $("videoFile").click(); }
+  });
+  $("videoFile").addEventListener("change",function(){ setVideoFile($("videoFile").files[0]); });
+  ["dragover","dragleave","drop"].forEach(function(ev){
+    $("videoDrop").addEventListener(ev,function(e){
+      e.preventDefault();
+      $("videoDrop").classList.toggle("over",ev==="dragover");
+      if(ev==="drop" && e.dataTransfer.files.length) setVideoFile(e.dataTransfer.files[0]);
+    });
+  });
+  function wavBlob(buffer){
+    var ch=Math.min(2,buffer.numberOfChannels), rate=buffer.sampleRate,
+        len=buffer.length, bytes=44+len*ch*2;
+    var ab=new ArrayBuffer(bytes), v=new DataView(ab);
+    function wstr(off,str){ for(var i=0;i<str.length;i++) v.setUint8(off+i,str.charCodeAt(i)); }
+    wstr(0,"RIFF"); v.setUint32(4,bytes-8,true); wstr(8,"WAVE"); wstr(12,"fmt ");
+    v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,ch,true);
+    v.setUint32(24,rate,true); v.setUint32(28,rate*ch*2,true);
+    v.setUint16(32,ch*2,true); v.setUint16(34,16,true); wstr(36,"data");
+    v.setUint32(40,len*ch*2,true);
+    var chans=[]; for(var c=0;c<ch;c++) chans.push(buffer.getChannelData(c));
+    var off=44;
+    for(var i=0;i<len;i++) for(var c2=0;c2<ch;c2++){
+      var sample=clamp(chans[c2][i],-1,1);
+      v.setInt16(off,sample<0?sample*32768:sample*32767,true); off+=2;
+    }
+    return new Blob([ab],{type:"audio/wav"});
+  }
+  $("convertVideoBtn").addEventListener("click",function(){
+    if(!videoFileObj) return;
+    var btn=$("convertVideoBtn"); btn.disabled=true; btn.textContent="Converting...";
+    $("videoStatus").textContent="Extracting audio...";
+    videoFileObj.arrayBuffer().then(function(buf){
+      var AC=window.AudioContext||window.webkitAudioContext;
+      var ctx=new AC();
+      return ctx.decodeAudioData(buf).then(function(buffer){
+        var blob=wavBlob(buffer);
+        if(videoAudioUrl) URL.revokeObjectURL(videoAudioUrl);
+        videoAudioUrl=URL.createObjectURL(blob);
+        $("videoAudio").src=videoAudioUrl;
+        var dl=$("downloadVideoAudio");
+        dl.href=videoAudioUrl;
+        dl.download=videoFileObj.name.replace(/\.[^.]+$/,"")+".wav";
+        $("videoResult").classList.add("show");
+        $("videoStatus").textContent="Audio ready. You can download it.";
+        $("videoStatus").className="status ok";
+        ctx.close();
+      });
+    }).catch(function(){
+      $("videoStatus").textContent="Could not extract audio from this video. Try another format (MP4/WebM).";
+      $("videoStatus").className="status err";
+    }).then(function(){ btn.disabled=false; btn.textContent="Convert to Audio"; });
+  });
+
+  /* ---------------- restore settings ---------------- */
+  (function restore(){
+    if(saved.speaker) state.speaker=speakerByName(saved.speaker);
+    if(saved.links && saved.linksVersion===3){
+      state.links={
+        facebook:saved.links.facebook||state.links.facebook,
+        website:saved.links.website||state.links.website,
+        support:saved.links.support||state.links.support
+      };
+    } else {
+      lsSave({links:state.links,linksVersion:3});
+    }
+    if(saved.keys) state.keys=saved.keys;
+    if(typeof saved.activeKey==="number") state.activeKey=saved.activeKey;
+    if(saved.apiKey) $("apiKey").value=saved.apiKey;
+    else if(state.activeKey>=0 && state.keys[state.activeKey])
+      $("apiKey").value=state.keys[state.activeKey].value;
+    if(validModelId(saved.voiceModelId)){
+      state.savedModelId=saved.voiceModelId;
+      $("voiceModelId").value=saved.voiceModelId;
+    }
+    if(saved.fishModel) $("fishModel").value=saved.fishModel;
+    if(saved.fishFormat) $("fishFormat").value=saved.fishFormat;
+    if(saved.script) scriptEl.value=saved.script;
+    if(saved.dialogue) dialogueEl.value=saved.dialogue;
+    if(saved.dlgSpeakers && saved.dlgSpeakers.length){
+      state.dlgSpeakers=saved.dlgSpeakers; renderDlgSpeakers();
+    }
+    if(saved.speed) $("speed").value=saved.speed;
+    if(saved.pitch) $("pitch").value=saved.pitch;
+    if(saved.volume) $("volume").value=saved.volume;
+    ["speed","pitch","volume"].forEach(function(id){
+      $(id).dispatchEvent(new Event("input"));
+    });
+    if(saved.emotion) setEmotion(saved.emotion,false);
+    if(saved.mode) setMode(saved.mode);
+    refreshVoiceMode();
+    state.fishVoiceWas=fishVoiceActive();
+    state.voiceModeReady=true;
+  })();
+
+  updateMeta(); refreshApiStatus(); renderKeys();
+})();
+</script>
+</body>
+</html>
